@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mossely Nails | Estudio de Manicura y Pedicura de Lujo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond, Great Vibes, Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Configuración de paleta exacta y tipografías -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'linho': '#EDE6DE',  // Linho Natural (fondo principal claro)
+                        'oliva': '#CDBA7B',  // Oliva Suave (acentos secundarios)
+                        'blush': '#E6C5CA',  // Blush Suave (tarjetas/secciones suaves)
+                        'rosa': '#B45A69',   // Rosa Essencial (botones hover/detalles)
+                        'vinho': '#6C1C37',  // Vinho Sereno (color principal oscuro)
+                    },
+                    fontFamily: {
+                        'serif': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        'script': ['"Great Vibes"', 'cursive'],
+                        'sans': ['"Quicksand"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Reset estricto y control de desbordamientos */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+            background-color: #EDE6DE;
+            color: #6C1C37;
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        img, svg {
+            display: block;
+            max-width: 100%;
+        }
+
+        /* Animaciones suaves para modal, toast y ficha interactiva */
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-animate {
+            animation: toastIn 0.3s ease-out forwards;
+        }
+        @keyframes cardFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .detail-card-animate {
+            animation: cardFade 0.25s ease-out forwards;
+        }
+
+        /* Estilos interactivos del diagrama SVG */
+        .nail-zone {
+            cursor: pointer;
+            transition: fill 0.22s ease, stroke 0.22s ease, opacity 0.22s ease;
+        }
+        .nail-pin {
+            cursor: pointer;
+            transition: transform 0.22s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .nail-pin:hover {
+            transform: scale(1.12);
+        }
+        .nail-pin.is-active {
+            transform: scale(1.18);
+        }
+        @keyframes pinPulse {
+            0% { transform: scale(1); opacity: 0.75; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+        .pin-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pinPulse 1.8s ease-out infinite;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rosa selection:text-linho">
+
+    <!-- 1. Header / Navegación fija (sticky) -->
+    <header class="sticky top-0 left-0 right-0 z-50 bg-vinho/95 backdrop-blur-md text-linho border-b border-rosa/30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 h-20 flex items-center justify-between gap-4">
+            <!-- Marca -->
+            <a href="#" class="flex items-baseline gap-1.5 shrink-0 group">
+                <span class="font-serif text-2xl sm:text-3xl font-bold tracking-wider uppercase leading-none">Mossely</span>
+                <span class="font-script text-3xl sm:text-4xl text-blush group-hover:text-oliva transition-colors leading-none">Nails</span>
+            </a>
+
+            <!-- Enlaces escritorio -->
+            <nav class="hidden lg:flex items-center justify-center gap-7 text-xs font-semibold tracking-[0.18em] uppercase" aria-label="Navegación principal">
+                <a href="#esencia" class="hover:text-blush transition-colors py-1">Esencia</a>
+                <a href="#servicios" class="hover:text-blush transition-colors py-1">Servicios</a>
+                <a href="#guia-unas" class="hover:text-blush transition-colors py-1">Guía de tus Uñas</a>
+                <a href="#testimonios" class="hover:text-blush transition-colors py-1">Testimonios</a>
+                <a href="#contacto" class="hover:text-blush transition-colors py-1">Contacto</a>
+            </nav>
+
+            <!-- Botón Reservar Cita + Menú móvil -->
+            <div class="flex items-center gap-3 shrink-0">
+                <button type="button" data-open-booking class="bg-linho text-vinho hover:bg-blush px-5 py-2.5 rounded-full text-xs font-bold tracking-widest uppercase transition-colors shadow-sm whitespace-nowrap">
+                    Reservar Cita
+                </button>
+                <button type="button" id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-linho hover:bg-rosa/40 transition-colors" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú desplegable móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-vinho border-t border-rosa/30">
+            <nav class="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-2 text-center text-xs font-semibold uppercase tracking-[0.2em]">
+                <a href="#esencia" class="mobile-nav-link py-3 rounded-xl hover:bg-rosa/30 transition-colors">Esencia</a>
+                <a href="#servicios" class="mobile-nav-link py-3 rounded-xl hover:bg-rosa/30 transition-colors">Servicios</a>
+                <a href="#guia-unas" class="mobile-nav-link py-3 rounded-xl hover:bg-rosa/30 transition-colors">Guía de tus Uñas</a>
+                <a href="#testimonios" class="mobile-nav-link py-3 rounded-xl hover:bg-rosa/30 transition-colors">Testimonios</a>
+                <a href="#contacto" class="mobile-nav-link py-3 rounded-xl hover:bg-rosa/30 transition-colors">Contacto</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. Hero Editorial -->
+        <section class="pt-12 pb-16 md:pt-20 md:pb-24 bg-linho">
+            <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                <!-- Texto izquierda -->
+                <div class="lg:col-span-6 flex flex-col items-start text-left space-y-6">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blush/60 border border-rosa/30 text-vinho text-xs font-semibold uppercase tracking-[0.2em]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rosa"></span>
+                        Estudio Boutique · Chorrillos, Lima
+                    </span>
+
+                    <h1 class="font-serif text-5xl sm:text-6xl xl:text-7xl font-bold text-vinho leading-[1.03] tracking-tight">
+                        Elegancia y salud <span class="font-script font-normal text-rosa text-6xl sm:text-7xl xl:text-8xl block sm:inline leading-none">en tus</span> manos
+                    </h1>
+
+                    <p class="text-vinho/80 text-base sm:text-lg font-normal leading-relaxed max-w-xl">
+                        Un espacio boutique dedicado a la manicura de precisión, estructuras duraderas y pedicura spa estética, priorizando siempre el cuidado de tu uña natural.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 pt-2 w-full sm:w-auto">
+                        <button type="button" data-open-booking class="w-full sm:w-auto bg-vinho text-linho hover:bg-rosa px-8 py-4 rounded-full text-xs font-bold tracking-[0.2em] uppercase transition-colors shadow-md">
+                            Reservar Cita
+                        </button>
+                        <a href="#servicios" class="w-full sm:w-auto text-center border border-vinho/40 text-vinho hover:bg-blush/60 px-8 py-4 rounded-full text-xs font-bold tracking-[0.2em] uppercase transition-colors">
+                            Explorar Servicios
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Composición visual editorial derecha -->
+                <div class="lg:col-span-6 w-full max-w-md lg:max-w-lg mx-auto lg:ml-auto lg:mr-0">
+                    <div class="w-full aspect-[4/5] rounded-3xl overflow-hidden border border-oliva/70 shadow-xl bg-blush/40">
+                        <img
+                            src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1000&q=85"
+                            alt="Manicura estética de lujo en Mossely Nails"
+                            class="w-full h-full object-cover object-center"
+                            onerror="this.src='https://placehold.co/800x1000/E6C5CA/6C1C37?text=Mossely+Nails'"
+                        >
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Sección 'Nuestra Esencia' (Logo SVG minimalista a la izquierda, historia a la derecha) -->
+        <section id="esencia" class="bg-vinho text-linho py-20 md:py-24 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                <!-- Columna Izquierda: Logo editorial SVG minimalista y elegante (sin fotos externas) -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                    <div class="w-60 h-60 sm:w-72 sm:h-72 rounded-full bg-linho/5 border border-oliva/60 p-5 flex items-center justify-center shadow-lg">
+                        <svg viewBox="0 0 240 240" class="w-full h-full" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo editorial minimalista de Mossely Nails">
+                            <circle cx="120" cy="120" r="108" stroke="#CDBA7B" stroke-width="1.5" />
+                            <circle cx="120" cy="120" r="97" stroke="#E6C5CA" stroke-width="0.9" stroke-opacity="0.6" />
+                            <!-- Emblema botánico -->
+                            <path d="M120 33C124 40 124 47 120 52C116 47 116 40 120 33Z" fill="#CDBA7B" />
+                            <path d="M107 42C112 42 117 46 120 52C113 52 108 48 107 42Z" fill="#E6C5CA" fill-opacity="0.9" />
+                            <path d="M133 42C128 42 123 46 120 52C127 52 132 48 133 42Z" fill="#E6C5CA" fill-opacity="0.9" />
+                            <!-- Monograma MN -->
+                            <path d="M68 138V82L98 122L120 92L142 122V82" stroke="#EDE6DE" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M142 82L172 138V82" stroke="#E6C5CA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Línea fina -->
+                            <line x1="76" y1="156" x2="164" y2="156" stroke="#CDBA7B" stroke-width="1.2" stroke-linecap="round" />
+                            <!-- Nombre -->
+                            <text x="120" y="176" text-anchor="middle" fill="#EDE6DE" font-family="Cormorant Garamond, Georgia, serif" font-size="16" font-weight="600" letter-spacing="2.4">MOSSELY NAILS</text>
+                            <text x="120" y="193" text-anchor="middle" fill="#CDBA7B" font-family="Quicksand, sans-serif" font-size="9.5" font-weight="600" letter-spacing="3.6">· STUDIO ·</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Historia y filosofía -->
+                <div class="lg:col-span-7 flex flex-col justify-center space-y-6">
+                    <p class="font-script text-4xl text-oliva leading-none">Nuestra historia</p>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold uppercase tracking-wide leading-tight">
+                        Nuestra <span class="italic font-normal text-blush">Esencia</span>
+                    </h2>
+                    <div class="space-y-4 text-linho/85 text-base leading-relaxed font-light max-w-2xl">
+                        <p>
+                            En <strong class="font-semibold text-linho">Mossely Nails</strong> creemos que el cuidado de manos y pies es un ritual de calma y belleza consciente. Nacimos con el propósito de ofrecer una atención personalizada, sin prisas y enfocada en el respeto por la anatomía de tu uña natural.
+                        </p>
+                        <p>
+                            Cada herramienta pasa por protocolos rigurosos de esterilización y trabajamos exclusivamente con fórmulas HEMA-free de alta gama para garantizar acabados limpios, delicados y duraderos.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-rosa/40">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-full bg-blush/15 text-oliva flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-linho/90">Esterilización médica</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-full bg-blush/15 text-oliva flex items-center justify-center shrink-0">
+                                <i data-lucide="gem" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-linho/90">Productos HEMA-free</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-full bg-blush/15 text-oliva flex items-center justify-center shrink-0">
+                                <i data-lucide="heart" class="w-5 h-5"></i>
+                            </span>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-linho/90">Atención boutique</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Sección 'Servicios' (SIN membresías, 6 tarjetas simétricas con precios en Soles S/) -->
+        <section id="servicios" class="bg-linho py-20 md:py-28 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-6 md:px-12">
+                <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-rosa">Carta de Tratamientos</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-vinho uppercase">Nuestros Servicios</h2>
+                    <p class="text-vinho/80 text-sm sm:text-base leading-relaxed">
+                        Técnicas especializadas de manicura y pedicura pensadas para proteger tu lámina ungueal y realzar tu estilo.
+                    </p>
+                </div>
+
+                <!-- Grid simétrico: 1 col móvil, 2 tablet, 3 escritorio -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
+                    <!-- Servicio 1 -->
+                    <article class="bg-blush/40 border border-rosa/25 rounded-2xl overflow-hidden flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-full aspect-[4/3] overflow-hidden bg-blush">
+                            <img src="https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=800&q=80" alt="Manicura Rusa y Combinada" class="w-full h-full object-cover object-center" onerror="this.src='https://placehold.co/800x600/E6C5CA/6C1C37?text=Manicura+Rusa'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1 justify-between gap-5">
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-rosa">Manicura</span>
+                                    <span class="font-serif text-2xl font-bold text-vinho">S/ 65</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-vinho">Manicura Rusa / Combinada</h3>
+                                <p class="text-sm text-vinho/80 leading-relaxed">Limpieza profunda y precisa de cutícula con torno y tijera para un acabado pulcro y crecimiento imperceptible.</p>
+                            </div>
+                            <button type="button" data-open-booking data-service="Manicura Rusa / Combinada" class="w-full bg-vinho text-linho hover:bg-rosa py-3 rounded-full text-xs font-bold tracking-[0.18em] uppercase transition-colors">
+                                Agendar servicio
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Servicio 2 -->
+                    <article class="bg-blush/40 border border-rosa/25 rounded-2xl overflow-hidden flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-full aspect-[4/3] overflow-hidden bg-blush">
+                            <img src="https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=800&q=80" alt="Hard Gel y Estructura" class="w-full h-full object-cover object-center" onerror="this.src='https://placehold.co/800x600/E6C5CA/6C1C37?text=Hard+Gel'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1 justify-between gap-5">
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-rosa">Estructura</span>
+                                    <span class="font-serif text-2xl font-bold text-vinho">S/ 110</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-vinho">Hard Gel / Estructura</h3>
+                                <p class="text-sm text-vinho/80 leading-relaxed">Extensión o refuerzo de alta resistencia con apariencia ligera, natural y moldeada a la forma de tus manos.</p>
+                            </div>
+                            <button type="button" data-open-booking data-service="Hard Gel / Estructura" class="w-full bg-vinho text-linho hover:bg-rosa py-3 rounded-full text-xs font-bold tracking-[0.18em] uppercase transition-colors">
+                                Agendar servicio
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Servicio 3 -->
+                    <article class="bg-blush/40 border border-rosa/25 rounded-2xl overflow-hidden flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-full aspect-[4/3] overflow-hidden bg-blush">
+                            <img src="https://images.unsplash.com/photo-1519415943484-9fa1873496d4?auto=format&fit=crop&w=800&q=80" alt="Pedicura Spa Deluxe" class="w-full h-full object-cover object-center" onerror="this.src='https://placehold.co/800x600/E6C5CA/6C1C37?text=Pedicura+Spa'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1 justify-between gap-5">
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-rosa">Pedicura</span>
+                                    <span class="font-serif text-2xl font-bold text-vinho">S/ 85</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-vinho">Pedicura Spa Deluxe</h3>
+                                <p class="text-sm text-vinho/80 leading-relaxed">Higiene estética completa, exfoliación aromática, hidratación profunda y esmaltado duradero para pies renovados.</p>
+                            </div>
+                            <button type="button" data-open-booking data-service="Pedicura Spa Deluxe" class="w-full bg-vinho text-linho hover:bg-rosa py-3 rounded-full text-xs font-bold tracking-[0.18em] uppercase transition-colors">
+                                Agendar servicio
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Servicio 4 -->
+                    <article class="bg-blush/40 border border-rosa/25 rounded-2xl overflow-hidden flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-full aspect-[4/3] overflow-hidden bg-blush">
+                            <img src="https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=800&q=80" alt="Nail Art Editorial" class="w-full h-full object-cover object-center" onerror="this.src='https://placehold.co/800x600/E6C5CA/6C1C37?text=Nail+Art'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1 justify-between gap-5">
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-rosa">Diseño</span>
+                                    <span class="font-serif text-2xl font-bold text-vinho">S/ 35</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-vinho">Nail Art Editorial</h3>
+                                <p class="text-sm text-vinho/80 leading-relaxed">Diseños a mano alzada, baby boomer, french minimalista y detalles sutiles personalizados para cada ocasión.</p>
+                            </div>
+                            <button type="button" data-open-booking data-service="Nail Art Editorial" class="w-full bg-vinho text-linho hover:bg-rosa py-3 rounded-full text-xs font-bold tracking-[0.18em] uppercase transition-colors">
+                                Agendar servicio
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Servicio 5 -->
+                    <article class="bg-blush/40 border border-rosa/25 rounded-2xl overflow-hidden flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-full aspect-[4/3] overflow-hidden bg-blush">
+                            <img src="https://images.unsplash.com/photo-1607779097040-26e80aa78e66?auto=format&fit=crop&w=800&q=80" alt="Baño de Gel y Nivelación" class="w-full h-full object-cover object-center" onerror="this.src='https://placehold.co/800x600/E6C5CA/6C1C37?text=Nivelacion'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1 justify-between gap-5">
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-rosa">Fortalecimiento</span>
+                                    <span class="font-serif text-2xl font-bold text-vinho">S/ 80</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-vinho">Baño de Gel / Nivelación</h3>
+                                <p class="text-sm text-vinho/80 leading-relaxed">Capa protectora con base rubber o kapping para nivelar la superficie y ayudar a que tus uñas naturales crezcan fuertes.</p>
+                            </div>
+                            <button type="button" data-open-booking data-service="Baño de Gel / Nivelación" class="w-full bg-vinho text-linho hover:bg-rosa py-3 rounded-full text-xs font-bold tracking-[0.18em] uppercase transition-colors">
+                                Agendar servicio
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Servicio 6 -->
+                    <article class="bg-blush/40 border border-rosa/25 rounded-2xl overflow-hidden flex flex-col h-full shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-full aspect-[4/3] overflow-hidden bg-blush">
+                            <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80" alt="Retiro Seguro e Hidratación" class="w-full h-full object-cover object-center" onerror="this.src='https://placehold.co/800x600/E6C5CA/6C1C37?text=Retiro+Seguro'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-1 justify-between gap-5">
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-rosa">Cuidado</span>
+                                    <span class="font-serif text-2xl font-bold text-vinho">S/ 30</span>
+                                </div>
+                                <h3 class="font-serif text-2xl font-bold text-vinho">Retiro Seguro + Hidratación</h3>
+                                <p class="text-sm text-vinho/80 leading-relaxed">Remoción cuidadosa de gel o acrílico sin dañar la lámina, seguida de mascarilla nutritiva y aceite de cutícula.</p>
+                            </div>
+                            <button type="button" data-open-booking data-service="Retiro Seguro + Hidratación" class="w-full bg-vinho text-linho hover:bg-rosa py-3 rounded-full text-xs font-bold tracking-[0.18em] uppercase transition-colors">
+                                Agendar servicio
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Sección 'Guía de tus Uñas' con 3 pestañas interactivas -->
+        <section id="guia-unas" class="bg-blush/50 py-20 md:py-28 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-6 md:px-12">
+                <!-- Encabezado -->
+                <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-rosa">Educación & Bienestar</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-vinho uppercase">Guía de tus Uñas</h2>
+                    <p class="text-vinho/80 text-sm sm:text-base leading-relaxed">
+                        Explora de forma interactiva la anatomía de tu uña, cómo protegerla en casa y los mitos más frecuentes.
+                    </p>
+                </div>
+
+                <!-- Botones de pestañas (Tabs) -->
+                <div class="flex flex-wrap justify-center gap-3 mb-10" role="tablist" aria-label="Secciones de la guía de uñas">
+                    <button type="button" id="tab-estructura" data-tab-target="estructura" role="tab" aria-selected="true" aria-controls="panel-estructura" class="guide-tab bg-vinho text-linho px-6 py-3 rounded-full text-xs font-bold uppercase tracking-[0.16em] transition-colors shadow-sm">
+                        Estructura de la Uña
+                    </button>
+                    <button type="button" id="tab-cuidados" data-tab-target="cuidados" role="tab" aria-selected="false" aria-controls="panel-cuidados" class="guide-tab bg-linho text-vinho border border-rosa/30 hover:bg-blush px-6 py-3 rounded-full text-xs font-bold uppercase tracking-[0.16em] transition-colors">
+                        Cuidados Esenciales
+                    </button>
+                    <button type="button" id="tab-mitos" data-tab-target="mitos" role="tab" aria-selected="false" aria-controls="panel-mitos" class="guide-tab bg-linho text-vinho border border-rosa/30 hover:bg-blush px-6 py-3 rounded-full text-xs font-bold uppercase tracking-[0.16em] transition-colors">
+                        Mitos vs. Realidades
+                    </button>
+                </div>
+
+                <!-- Panel 1: Estructura de la Uña (TOTALMENTE INTERACTIVO) -->
+                <div id="panel-estructura" role="tabpanel" aria-labelledby="tab-estructura" class="guide-panel bg-linho rounded-3xl p-6 sm:p-10 border border-oliva/60 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                        <!-- Columna izquierda: Diagrama anatómico SVG (Vista superior + Perfil/Corte) -->
+                        <div class="lg:col-span-6 flex flex-col items-center gap-3">
+                            <div class="w-full bg-blush/20 rounded-2xl p-4 sm:p-6 border border-rosa/20">
+                                <svg id="nail-anatomy-svg" viewBox="0 0 560 320" class="w-full h-auto" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama anatómico interactivo de la uña visto de frente y de perfil">
+                                    <!-- Etiquetas de vistas -->
+                                    <text x="145" y="24" text-anchor="middle" fill="#6C1C37" font-family="Quicksand, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8">VISTA SUPERIOR</text>
+                                    <text x="415" y="24" text-anchor="middle" fill="#6C1C37" font-family="Quicksand, sans-serif" font-size="11" font-weight="700" letter-spacing="1.8">CORTE / PERFIL</text>
+                                    <line x1="280" y1="36" x2="280" y2="296" stroke="#B45A69" stroke-opacity="0.28" stroke-dasharray="5 5" />
+
+                                    <!-- ========== VISTA SUPERIOR (izquierda) ========== -->
+                                    <!-- Contorno del dedo -->
+                                    <path d="M82 292 V112 C82 60 110 38 145 38 C180 38 208 60 208 112 V292" fill="#E6C5CA" fill-opacity="0.38" stroke="#B45A69" stroke-width="1.8" />
+
+                                    <!-- 6. Matriz Ungueal (oculta bajo la piel) -->
+                                    <ellipse id="top-matriz" data-part="matriz" class="nail-zone" cx="145" cy="242" rx="44" ry="15" fill="#CDBA7B" fill-opacity="0.72" stroke="#6C1C37" stroke-width="1.4" stroke-dasharray="4 3" role="button" tabindex="0" aria-label="Matriz Ungueal" />
+
+                                    <!-- 1. Borde Libre -->
+                                    <path id="top-borde" data-part="borde" class="nail-zone" d="M98 96 C98 62 118 48 145 48 C172 48 192 62 192 96 Z" fill="#EDE6DE" stroke="#6C1C37" stroke-width="1.8" role="button" tabindex="0" aria-label="Borde Libre" />
+
+                                    <!-- 2. Lámina Ungueal -->
+                                    <path id="top-lamina" data-part="lamina" class="nail-zone" d="M98 96 V186 C98 201 118 212 145 212 C172 212 192 201 192 186 V96 Z" fill="#E6C5CA" stroke="#6C1C37" stroke-width="1.8" role="button" tabindex="0" aria-label="Lámina Ungueal" />
+
+                                    <!-- 3. Lecho Ungueal -->
+                                    <rect id="top-lecho" data-part="lecho" class="nail-zone" x="112" y="108" width="66" height="64" rx="16" fill="#B45A69" fill-opacity="0.25" stroke="#B45A69" stroke-width="1.2" stroke-dasharray="4 3" role="button" tabindex="0" aria-label="Lecho Ungueal" />
+
+                                    <!-- 4. Lúnula -->
+                                    <path id="top-lunula" data-part="lunula" class="nail-zone" d="M117 206 C122 183 168 183 173 206 C163 211 127 211 117 206 Z" fill="#EDE6DE" stroke="#B45A69" stroke-width="1.4" role="button" tabindex="0" aria-label="Lúnula" />
+
+                                    <!-- 5. Cutícula / Eponiquio -->
+                                    <path data-part="cuticula" class="nail-zone" d="M94 189 C101 211 122 220 145 220 C168 220 189 211 196 189" stroke="transparent" stroke-width="16" stroke-linecap="round" role="button" tabindex="0" aria-label="Cutícula o Eponiquio" />
+                                    <path id="top-cuticula" data-part="cuticula" class="nail-zone" d="M94 189 C101 211 122 220 145 220 C168 220 189 211 196 189" stroke="#6C1C37" stroke-width="4.5" stroke-linecap="round" />
+
+                                    <!-- Anillo pulsante dinámico (vista superior) -->
+                                    <circle id="active-ring-top" class="pin-ring" cx="145" cy="70" r="11" fill="none" stroke="#6C1C37" stroke-width="2" />
+
+                                    <!-- Pines numerados 1–6 (vista superior) -->
+                                    <g data-part="borde" class="nail-pin is-active">
+                                        <circle cx="145" cy="70" r="11" fill="#6C1C37" />
+                                        <text x="145" y="74" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">1</text>
+                                    </g>
+                                    <g data-part="lamina" class="nail-pin">
+                                        <circle cx="106" cy="138" r="11" fill="#6C1C37" />
+                                        <text x="106" y="142" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">2</text>
+                                    </g>
+                                    <g data-part="lecho" class="nail-pin">
+                                        <circle cx="145" cy="140" r="11" fill="#B45A69" />
+                                        <text x="145" y="144" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">3</text>
+                                    </g>
+                                    <g data-part="lunula" class="nail-pin">
+                                        <circle cx="145" cy="197" r="11" fill="#B45A69" />
+                                        <text x="145" y="201" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">4</text>
+                                    </g>
+                                    <g data-part="cuticula" class="nail-pin">
+                                        <circle cx="102" cy="214" r="11" fill="#6C1C37" />
+                                        <text x="102" y="218" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">5</text>
+                                    </g>
+                                    <g data-part="matriz" class="nail-pin">
+                                        <circle cx="145" cy="242" r="11" fill="#CDBA7B" />
+                                        <text x="145" y="246" text-anchor="middle" fill="#6C1C37" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">6</text>
+                                    </g>
+
+                                    <!-- ========== CORTE / PERFIL (derecha) ========== -->
+                                    <!-- Piel y tejido del dedo de perfil -->
+                                    <path d="M308 118 C328 118 352 124 374 134 L486 146 C508 150 518 166 516 184 C514 206 494 218 468 218 H308 Z" fill="#E6C5CA" fill-opacity="0.45" stroke="#B45A69" stroke-width="1.8" />
+                                    <!-- Falange (hueso estilizado sutil) -->
+                                    <path d="M308 176 H462 C474 176 480 184 480 192 C480 200 474 206 462 206 H308 Z" fill="#EDE6DE" fill-opacity="0.85" stroke="#B45A69" stroke-opacity="0.45" stroke-width="1.2" />
+
+                                    <!-- 6. Matriz Ungueal (perfil) -->
+                                    <path id="side-matriz" data-part="matriz" class="nail-zone" d="M326 140 C340 132 362 134 376 144 C362 156 340 156 326 148 Z" fill="#CDBA7B" fill-opacity="0.8" stroke="#6C1C37" stroke-width="1.5" role="button" tabindex="0" aria-label="Matriz Ungueal perfil" />
+
+                                    <!-- 3. Lecho Ungueal (perfil) -->
+                                    <path id="side-lecho" data-part="lecho" class="nail-zone" d="M376 144 L484 150 C486 156 484 162 478 164 L376 156 Z" fill="#B45A69" fill-opacity="0.35" stroke="#B45A69" stroke-width="1.3" role="button" tabindex="0" aria-label="Lecho Ungueal perfil" />
+
+                                    <!-- 2. Lámina Ungueal (perfil) -->
+                                    <path id="side-lamina" data-part="lamina" class="nail-zone" d="M366 136 C400 132 446 134 488 139 L486 150 C446 146 402 144 368 147 Z" fill="#E6C5CA" stroke="#6C1C37" stroke-width="1.8" role="button" tabindex="0" aria-label="Lámina Ungueal perfil" />
+
+                                    <!-- 4. Lúnula (perfil) -->
+                                    <path id="side-lunula" data-part="lunula" class="nail-zone" d="M368 137 C382 135 394 136 402 137 L401 146 C392 146 380 146 368 147 Z" fill="#EDE6DE" stroke="#B45A69" stroke-width="1.4" role="button" tabindex="0" aria-label="Lúnula perfil" />
+
+                                    <!-- 1. Borde Libre (perfil) -->
+                                    <path id="side-borde" data-part="borde" class="nail-zone" d="M488 139 C508 141 524 146 530 151 C520 155 504 153 486 150 Z" fill="#EDE6DE" stroke="#6C1C37" stroke-width="1.8" role="button" tabindex="0" aria-label="Borde Libre perfil" />
+
+                                    <!-- 5. Cutícula / Eponiquio (perfil) -->
+                                    <path id="side-cuticula" data-part="cuticula" class="nail-zone" d="M358 130 C366 131 372 135 376 141" stroke="#6C1C37" stroke-width="5" stroke-linecap="round" role="button" tabindex="0" aria-label="Cutícula perfil" />
+
+                                    <!-- Pines con líneas guía en perfil -->
+                                    <g data-part="matriz" class="nail-pin">
+                                        <line x1="350" y1="146" x2="350" y2="238" stroke="#6C1C37" stroke-width="1" stroke-dasharray="3 2" />
+                                        <circle cx="350" cy="248" r="11" fill="#CDBA7B" />
+                                        <text x="350" y="252" text-anchor="middle" fill="#6C1C37" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">6</text>
+                                    </g>
+                                    <g data-part="cuticula" class="nail-pin">
+                                        <line x1="366" y1="130" x2="366" y2="88" stroke="#6C1C37" stroke-width="1" stroke-dasharray="3 2" />
+                                        <circle cx="366" cy="78" r="11" fill="#6C1C37" />
+                                        <text x="366" y="82" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">5</text>
+                                    </g>
+                                    <g data-part="lunula" class="nail-pin">
+                                        <line x1="386" y1="142" x2="404" y2="238" stroke="#B45A69" stroke-width="1" stroke-dasharray="3 2" />
+                                        <circle cx="406" cy="248" r="11" fill="#B45A69" />
+                                        <text x="406" y="252" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">4</text>
+                                    </g>
+                                    <g data-part="lamina" class="nail-pin">
+                                        <line x1="432" y1="134" x2="432" y2="88" stroke="#6C1C37" stroke-width="1" stroke-dasharray="3 2" />
+                                        <circle cx="432" cy="78" r="11" fill="#6C1C37" />
+                                        <text x="432" y="82" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">2</text>
+                                    </g>
+                                    <g data-part="lecho" class="nail-pin">
+                                        <line x1="454" y1="156" x2="462" y2="238" stroke="#B45A69" stroke-width="1" stroke-dasharray="3 2" />
+                                        <circle cx="464" cy="248" r="11" fill="#B45A69" />
+                                        <text x="464" y="252" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">3</text>
+                                    </g>
+                                    <g data-part="borde" class="nail-pin is-active">
+                                        <line x1="510" y1="144" x2="510" y2="88" stroke="#6C1C37" stroke-width="1" stroke-dasharray="3 2" />
+                                        <circle cx="510" cy="78" r="11" fill="#6C1C37" />
+                                        <text x="510" y="82" text-anchor="middle" fill="#EDE6DE" font-family="Quicksand, sans-serif" font-size="11" font-weight="700">1</text>
+                                    </g>
+                                </svg>
+                            </div>
+                            <p class="text-xs text-vinho/70 font-medium flex items-center gap-1.5">
+                                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-rosa"></i>
+                                Haz clic o pasa el cursor por cualquier zona del diagrama (1 al 6)
+                            </p>
+                        </div>
+
+                        <!-- Columna derecha: 6 Botones sincronizados + Ficha de detalle dinámica -->
+                        <div class="lg:col-span-6 flex flex-col gap-5">
+                            <!-- Botones de selección rápida -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="group" aria-label="Seleccionar parte de la uña">
+                                <button type="button" data-part-btn="borde" class="nail-part-btn bg-vinho text-linho px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors shadow-sm text-center">
+                                    1. Borde Libre
+                                </button>
+                                <button type="button" data-part-btn="lamina" class="nail-part-btn bg-blush/35 text-vinho border border-rosa/25 hover:bg-blush px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors text-center">
+                                    2. Lámina Ungueal
+                                </button>
+                                <button type="button" data-part-btn="lecho" class="nail-part-btn bg-blush/35 text-vinho border border-rosa/25 hover:bg-blush px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors text-center">
+                                    3. Lecho Ungueal
+                                </button>
+                                <button type="button" data-part-btn="lunula" class="nail-part-btn bg-blush/35 text-vinho border border-rosa/25 hover:bg-blush px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors text-center">
+                                    4. Lúnula
+                                </button>
+                                <button type="button" data-part-btn="cuticula" class="nail-part-btn bg-blush/35 text-vinho border border-rosa/25 hover:bg-blush px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors text-center">
+                                    5. Cutícula / Eponiquio
+                                </button>
+                                <button type="button" data-part-btn="matriz" class="nail-part-btn bg-blush/35 text-vinho border border-rosa/25 hover:bg-blush px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors text-center">
+                                    6. Matriz Ungueal
+                                </button>
+                            </div>
+
+                            <!-- Ficha de detalle dinámica -->
+                            <div id="nail-detail-card" class="bg-blush/25 border border-rosa/25 rounded-2xl p-6 sm:p-7 flex flex-col gap-4 detail-card-animate" aria-live="polite">
+                                <div class="flex flex-wrap items-start justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <span id="nail-detail-number" class="w-10 h-10 rounded-full bg-vinho text-linho font-sans font-bold text-sm flex items-center justify-center shrink-0">1</span>
+                                        <div>
+                                            <p id="nail-detail-term" class="text-[11px] font-bold uppercase tracking-[0.2em] text-rosa">Margo Liber</p>
+                                            <h3 id="nail-detail-title" class="font-serif text-3xl font-bold text-vinho leading-tight">Borde Libre</h3>
+                                        </div>
+                                    </div>
+                                    <span id="nail-detail-badge" class="px-3.5 py-1 rounded-full bg-oliva/35 border border-oliva text-vinho text-[11px] font-bold uppercase tracking-wider">
+                                        Estructura
+                                    </span>
+                                </div>
+
+                                <p id="nail-detail-desc" class="text-sm sm:text-base text-vinho/85 leading-relaxed">
+                                    Es la punta visible de la uña que sobresale de la piel y ya no está adherida al lecho ungueal. Al no recibir irrigación directa, es la zona más expuesta a golpes, rozaduras y humedad.
+                                </p>
+
+                                <div class="bg-linho/95 border-l-4 border-vinho rounded-xl p-4 flex items-start gap-3">
+                                    <span class="w-8 h-8 rounded-full bg-vinho text-linho flex items-center justify-center shrink-0 mt-0.5">
+                                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    </span>
+                                    <div>
+                                        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-vinho mb-0.5">Consejo Mossely Nails</p>
+                                        <p id="nail-detail-tip" class="text-xs sm:text-sm text-vinho/80 leading-relaxed">
+                                            Límala siempre en una sola dirección con lima de grano fino y sella la punta con Hard Gel o base niveladora para evitar fisuras y laminaciones.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Cuidados Esenciales -->
+                <div id="panel-cuidados" role="tabpanel" aria-labelledby="tab-cuidados" class="guide-panel hidden bg-linho rounded-3xl p-6 sm:p-10 border border-oliva/60 shadow-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+                        <div class="bg-blush/25 p-6 rounded-2xl border border-rosa/20 flex flex-col gap-3 h-full">
+                            <span class="w-11 h-11 rounded-full bg-vinho text-linho flex items-center justify-center shrink-0">
+                                <i data-lucide="droplet" class="w-5 h-5"></i>
+                            </span>
+                            <h3 class="font-serif text-2xl font-bold text-vinho">Aceite de cutícula</h3>
+                            <p class="text-sm text-vinho/80 leading-relaxed">Aplícalo a diario antes de dormir para mantener la uña flexible, prevenir resequedad y prolongar el esmaltado.</p>
+                        </div>
+                        <div class="bg-blush/25 p-6 rounded-2xl border border-rosa/20 flex flex-col gap-3 h-full">
+                            <span class="w-11 h-11 rounded-full bg-vinho text-linho flex items-center justify-center shrink-0">
+                                <i data-lucide="hand" class="w-5 h-5"></i>
+                            </span>
+                            <h3 class="font-serif text-2xl font-bold text-vinho">Uso de guantes</h3>
+                            <p class="text-sm text-vinho/80 leading-relaxed">Protege tus manos al lavar o usar productos de limpieza; el agua caliente y químicos debilitan la keratina.</p>
+                        </div>
+                        <div class="bg-blush/25 p-6 rounded-2xl border border-rosa/20 flex flex-col gap-3 h-full">
+                            <span class="w-11 h-11 rounded-full bg-vinho text-linho flex items-center justify-center shrink-0">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </span>
+                            <h3 class="font-serif text-2xl font-bold text-vinho">Hidratación constante</h3>
+                            <p class="text-sm text-vinho/80 leading-relaxed">Usa crema nutritiva después de lavarte las manos y bebe suficiente agua para lucir piel y uñas saludables.</p>
+                        </div>
+                        <div class="bg-blush/25 p-6 rounded-2xl border border-rosa/20 flex flex-col gap-3 h-full">
+                            <span class="w-11 h-11 rounded-full bg-vinho text-linho flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                            </span>
+                            <h3 class="font-serif text-2xl font-bold text-vinho">No son herramientas</h3>
+                            <p class="text-sm text-vinho/80 leading-relaxed">Evita abrir latas, despegar etiquetas o raspar superficies con tus uñas para impedir grietas o desprendimientos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Mitos vs. Realidades -->
+                <div id="panel-mitos" role="tabpanel" aria-labelledby="tab-mitos" class="guide-panel hidden bg-vinho text-linho rounded-3xl p-6 sm:p-10 shadow-md">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                        <div class="bg-linho/10 border border-blush/25 rounded-2xl p-6 flex flex-col gap-2.5 h-full">
+                            <span class="self-start text-[10px] font-bold uppercase tracking-[0.2em] bg-rosa text-linho px-3 py-1 rounded-full">Mito 01</span>
+                            <h3 class="font-serif text-2xl font-bold text-blush">“Las uñas necesitan respirar entre citas”</h3>
+                            <p class="text-sm text-linho/85 leading-relaxed"><strong class="text-oliva">Realidad:</strong> La lámina está formada por keratina y no tiene pulmones; recibe nutrientes desde la sangre en la matriz, no del aire.</p>
+                        </div>
+                        <div class="bg-linho/10 border border-blush/25 rounded-2xl p-6 flex flex-col gap-2.5 h-full">
+                            <span class="self-start text-[10px] font-bold uppercase tracking-[0.2em] bg-rosa text-linho px-3 py-1 rounded-full">Mito 02</span>
+                            <h3 class="font-serif text-2xl font-bold text-blush">“El Hard Gel o gel siempre daña la uña”</h3>
+                            <p class="text-sm text-linho/85 leading-relaxed"><strong class="text-oliva">Realidad:</strong> Los productos de calidad protegen la uña. El daño ocurre por limado excesivo o por arrancar el producto en casa.</p>
+                        </div>
+                        <div class="bg-linho/10 border border-blush/25 rounded-2xl p-6 flex flex-col gap-2.5 h-full">
+                            <span class="self-start text-[10px] font-bold uppercase tracking-[0.2em] bg-rosa text-linho px-3 py-1 rounded-full">Mito 03</span>
+                            <h3 class="font-serif text-2xl font-bold text-blush">“Cortar toda la cutícula es más sano”</h3>
+                            <p class="text-sm text-linho/85 leading-relaxed"><strong class="text-oliva">Realidad:</strong> El eponiquio protege la matriz de bacterias. En una manicura profesional solo se retira el tejido muerto con precisión.</p>
+                        </div>
+                        <div class="bg-linho/10 border border-blush/25 rounded-2xl p-6 flex flex-col gap-2.5 h-full">
+                            <span class="self-start text-[10px] font-bold uppercase tracking-[0.2em] bg-rosa text-linho px-3 py-1 rounded-full">Mito 04</span>
+                            <h3 class="font-serif text-2xl font-bold text-blush">“Las manchas blancas son falta de calcio”</h3>
+                            <p class="text-sm text-linho/85 leading-relaxed"><strong class="text-oliva">Realidad:</strong> Generalmente se deben a pequeños golpes en la matriz o microtraumas al empujar la cutícula con demasiada fuerza.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Sección 'Testimonios' -->
+        <section id="testimonios" class="bg-linho py-20 md:py-28 scroll-mt-20">
+            <div class="max-w-7xl mx-auto px-6 md:px-12">
+                <div class="text-center max-w-2xl mx-auto mb-14 space-y-2">
+                    <span class="text-xs font-bold uppercase tracking-[0.25em] text-rosa">Experiencias Reales</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-vinho uppercase">Lo que dicen nuestras clientas</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                    <blockquote class="bg-blush/40 border border-rosa/20 rounded-2xl p-8 flex flex-col justify-between gap-6 h-full shadow-sm">
+                        <div class="space-y-4">
+                            <div class="flex gap-1 text-vinho" aria-label="5 de 5 estrellas">
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                            </div>
+                            <p class="text-sm sm:text-base text-vinho/85 leading-relaxed italic">
+                                “La manicura rusa quedó impecable y me duró más de tres semanas sin un solo levantamiento. El estudio es precioso y súper relajante.”
+                            </p>
+                        </div>
+                        <footer class="border-t border-rosa/20 pt-4">
+                            <p class="font-serif text-lg font-bold text-vinho">Camila R.</p>
+                            <p class="text-xs text-rosa uppercase tracking-wider">Manicura Rusa / Combinada</p>
+                        </footer>
+                    </blockquote>
+
+                    <blockquote class="bg-vinho text-linho rounded-2xl p-8 flex flex-col justify-between gap-6 h-full shadow-md border border-oliva/50">
+                        <div class="space-y-4">
+                            <div class="flex gap-1 text-oliva" aria-label="5 de 5 estrellas">
+                                <i data-lucide="star" class="w-4 h-4 fill-oliva"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-oliva"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-oliva"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-oliva"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-oliva"></i>
+                            </div>
+                            <p class="text-sm sm:text-base text-linho/90 leading-relaxed italic">
+                                “Me explicaron cómo cuidar mi uña natural y con el baño de gel por fin logré que me crezcan fuertes sin romperse. Atención de diez.”
+                            </p>
+                        </div>
+                        <footer class="border-t border-rosa/40 pt-4">
+                            <p class="font-serif text-lg font-bold text-blush">Valeria M.</p>
+                            <p class="text-xs text-oliva uppercase tracking-wider">Baño de Gel / Nivelación</p>
+                        </footer>
+                    </blockquote>
+
+                    <blockquote class="bg-blush/40 border border-rosa/20 rounded-2xl p-8 flex flex-col justify-between gap-6 h-full shadow-sm">
+                        <div class="space-y-4">
+                            <div class="flex gap-1 text-vinho" aria-label="5 de 5 estrellas">
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                                <i data-lucide="star" class="w-4 h-4 fill-vinho"></i>
+                            </div>
+                            <p class="text-sm sm:text-base text-vinho/85 leading-relaxed italic">
+                                “La pedicura spa deluxe fue mi momento favorito del mes. Todo impecablemente esterilizado, puntualidad y diseños finos.”
+                            </p>
+                        </div>
+                        <footer class="border-t border-rosa/20 pt-4">
+                            <p class="font-serif text-lg font-bold text-vinho">Lucía P.</p>
+                            <p class="text-xs text-rosa uppercase tracking-wider">Pedicura Spa Deluxe</p>
+                        </footer>
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 7. Footer / Contacto -->
+    <footer id="contacto" class="bg-vinho text-linho pt-16 pb-8 border-t border-rosa/30 scroll-mt-20">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-blush/20">
+                <!-- Columna 1: Marca -->
+                <div class="space-y-4">
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="font-serif text-3xl font-bold tracking-wider uppercase">Mossely</span>
+                        <span class="font-script text-4xl text-blush leading-none">Nails</span>
+                    </div>
+                    <p class="text-sm text-linho/75 leading-relaxed max-w-xs">
+                        Estudio boutique de manicura y pedicura enfocado en la salud de tus uñas, la higiene profesional y acabados editoriales.
+                    </p>
+                    <div class="flex items-center gap-3 pt-1">
+                        <a href="tel:934152129" class="w-10 h-10 rounded-full border border-blush/40 flex items-center justify-center hover:bg-blush hover:text-vinho transition-colors" aria-label="Llamar a Mossely Nails">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </a>
+                        <a href="https://wa.me/51934152129" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full border border-blush/40 flex items-center justify-center hover:bg-blush hover:text-vinho transition-colors" aria-label="WhatsApp de Mossely Nails">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Columna 2: Horarios -->
+                <div class="space-y-3 text-sm">
+                    <h3 class="font-serif text-xl font-bold text-blush uppercase tracking-wider">Horarios de Atención</h3>
+                    <p class="text-linho/80 leading-relaxed">
+                        Martes a Sábado<br>
+                        <span class="text-linho font-medium">9:30 am – 8:00 pm</span>
+                    </p>
+                    <p class="text-linho/80 leading-relaxed">
+                        Domingos y Lunes<br>
+                        <span class="text-linho font-medium">Atención previa cita</span>
+                    </p>
+                </div>
+
+                <!-- Columna 3: Contacto con 934152129 -->
+                <div class="space-y-3 text-sm">
+                    <h3 class="font-serif text-xl font-bold text-blush uppercase tracking-wider">Contacto Directo</h3>
+                    <p class="flex items-start gap-2.5 text-linho/85">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-oliva shrink-0 mt-0.5"></i>
+                        <span>Chorrillos, Lima — Perú</span>
+                    </p>
+                    <p class="flex items-center gap-2.5 text-linho/85">
+                        <i data-lucide="phone" class="w-4 h-4 text-oliva shrink-0"></i>
+                        <a href="tel:934152129" class="hover:text-blush underline-offset-4 hover:underline transition-colors font-medium">934152129</a>
+                    </p>
+                    <p class="flex items-center gap-2.5 text-linho/85">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-oliva shrink-0"></i>
+                        <a href="https://wa.me/51934152129" target="_blank" rel="noopener noreferrer" class="hover:text-blush underline-offset-4 hover:underline transition-colors font-medium">WhatsApp: 934152129</a>
+                    </p>
+                    <div class="pt-2">
+                        <button type="button" data-open-booking class="bg-blush text-vinho hover:bg-oliva px-6 py-2.5 rounded-full text-xs font-bold tracking-[0.18em] uppercase transition-colors">
+                            Reservar Cita
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-linho/60">
+                <p>© 2026 Mossely Nails. Todos los derechos reservados.</p>
+                <p>Manicura &amp; Pedicura de Lujo.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 8. Modal interactivo 'Reservar Cita' (sin membresías) -->
+    <div id="booking-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-vinho/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+        <div class="bg-linho text-vinho rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-oliva/60 modal-animate">
+            <div class="bg-vinho text-linho px-6 py-5 flex items-center justify-between gap-4">
+                <div>
+                    <p class="font-script text-2xl text-blush leading-none">Tu momento de cuidado</p>
+                    <h2 id="booking-modal-title" class="font-serif text-2xl font-bold uppercase tracking-wide">Reservar Cita</h2>
+                </div>
+                <button type="button" id="close-modal-btn" class="p-2 rounded-full hover:bg-rosa/40 transition-colors" aria-label="Cerrar ventana">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="booking-form" class="p-6 sm:p-8 space-y-4">
+                <div>
+                    <label for="booking-name" class="block text-xs font-bold uppercase tracking-wider mb-1.5">Nombre completo</label>
+                    <input type="text" id="booking-name" required placeholder="Ej. Mariana Torres" class="w-full px-4 py-3 rounded-xl bg-white border border-rosa/30 focus:outline-none focus:border-vinho text-sm text-vinho">
+                </div>
+
+                <div>
+                    <label for="booking-phone" class="block text-xs font-bold uppercase tracking-wider mb-1.5">Teléfono / WhatsApp</label>
+                    <input type="tel" id="booking-phone" required placeholder="Ej. 934152129" class="w-full px-4 py-3 rounded-xl bg-white border border-rosa/30 focus:outline-none focus:border-vinho text-sm text-vinho">
+                </div>
+
+                <div>
+                    <label for="booking-service" class="block text-xs font-bold uppercase tracking-wider mb-1.5">Servicio de manicura o pedicura</label>
+                    <select id="booking-service" required class="w-full px-4 py-3 rounded-xl bg-white border border-rosa/30 focus:outline-none focus:border-vinho text-sm text-vinho">
+                        <option value="Manicura Rusa / Combinada">Manicura Rusa / Combinada — S/ 65</option>
+                        <option value="Hard Gel / Estructura">Hard Gel / Estructura — S/ 110</option>
+                        <option value="Pedicura Spa Deluxe">Pedicura Spa Deluxe — S/ 85</option>
+                        <option value="Nail Art Editorial">Nail Art Editorial — S/ 35</option>
+                        <option value="Baño de Gel / Nivelación">Baño de Gel / Nivelación — S/ 80</option>
+                        <option value="Retiro Seguro + Hidratación">Retiro Seguro + Hidratación — S/ 30</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider mb-1.5">Fecha</label>
+                        <input type="date" id="booking-date" required class="w-full px-4 py-3 rounded-xl bg-white border border-rosa/30 focus:outline-none focus:border-vinho text-sm text-vinho">
+                    </div>
+                    <div>
+                        <label for="booking-time" class="block text-xs font-bold uppercase tracking-wider mb-1.5">Hora</label>
+                        <select id="booking-time" required class="w-full px-4 py-3 rounded-xl bg-white border border-rosa/30 focus:outline-none focus:border-vinho text-sm text-vinho">
+                            <option value="10:00 am">10:00 am</option>
+                            <option value="11:30 am">11:30 am</option>
+                            <option value="02:00 pm">02:00 pm</option>
+                            <option value="04:00 pm">04:00 pm</option>
+                            <option value="06:00 pm">06:00 pm</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-vinho text-linho hover:bg-rosa py-3.5 rounded-full text-xs font-bold tracking-[0.2em] uppercase transition-colors shadow-md mt-2">
+                    Confirmar Reserva
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notificación elegante (Toast) -->
+    <div id="booking-toast" class="hidden fixed bottom-6 right-6 left-6 sm:left-auto sm:max-w-md z-50 bg-vinho text-linho border border-oliva/70 rounded-2xl p-5 shadow-2xl toast-animate" role="status" aria-live="polite">
+        <div class="flex items-start gap-3">
+            <span class="w-9 h-9 rounded-full bg-oliva text-vinho flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-5 h-5"></i>
+            </span>
+            <div class="flex-1 min-w-0">
+                <p class="font-serif text-lg font-bold text-blush leading-tight">¡Reserva confirmada!</p>
+                <p id="toast-message" class="text-xs text-linho/85 leading-relaxed mt-1"></p>
+            </div>
+            <button type="button" id="close-toast-btn" class="text-linho/70 hover:text-blush p-1" aria-label="Cerrar notificación">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript robusto dentro de DOMContentLoaded -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Inicializar iconos Lucide si el script está cargado
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+
+            // 2. Menú móvil
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+            function toggleMobileMenu() {
+                if (!mobileMenu || !mobileMenuBtn) return;
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+            }
+
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+            }
+            mobileNavLinks.forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                        toggleMobileMenu();
+                    }
+                });
+            });
+
+            // 3. Pestañas interactivas de 'Guía de tus Uñas'
+            const guideTabs = document.querySelectorAll('.guide-tab');
+            const guidePanels = document.querySelectorAll('.guide-panel');
+
+            function activateTab(tabName) {
+                guidePanels.forEach(function (panel) {
+                    panel.classList.add('hidden');
+                });
+                guideTabs.forEach(function (tab) {
+                    tab.classList.remove('bg-vinho', 'text-linho', 'shadow-sm');
+                    tab.classList.add('bg-linho', 'text-vinho', 'border', 'border-rosa/30');
+                    tab.setAttribute('aria-selected', 'false');
+                });
+
+                const targetPanel = document.getElementById('panel-' + tabName);
+                const activeTab = document.getElementById('tab-' + tabName);
+                if (targetPanel) targetPanel.classList.remove('hidden');
+                if (activeTab) {
+                    activeTab.classList.remove('bg-linho', 'text-vinho', 'border', 'border-rosa/30');
+                    activeTab.classList.add('bg-vinho', 'text-linho', 'shadow-sm');
+                    activeTab.setAttribute('aria-selected', 'true');
+                }
+            }
+
+            guideTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    const target = tab.getAttribute('data-tab-target');
+                    if (target) activateTab(target);
+                });
+            });
+
+            // 4. Anatomía interactiva de la uña (SVG + Botones + Ficha dinámica)
+            const nailData = {
+                borde: {
+                    num: '1',
+                    title: 'Borde Libre',
+                    term: 'Margo Liber',
+                    badge: 'Estructura',
+                    desc: 'Es la punta visible de la uña que sobresale de la piel y ya no está adherida al lecho ungueal. Al no recibir irrigación directa, es la zona más expuesta a golpes, rozaduras y humedad.',
+                    tip: 'Límala siempre en una sola dirección con lima de grano fino y sella la punta con Hard Gel o base niveladora para evitar fisuras y laminaciones.',
+                    ringTop: { cx: 145, cy: 70 },
+                    colors: {
+                        topFill: '#6C1C37', topDefault: '#EDE6DE',
+                        sideFill: '#6C1C37', sideDefault: '#EDE6DE'
+                    }
+                },
+                lamina: {
+                    num: '2',
+                    title: 'Lámina Ungueal',
+                    term: 'Corpus Unguis',
+                    badge: 'Protección',
+                    desc: 'La placa rígida y protectora compuesta por decenas de capas compactas de keratina. Su grosor y flexibilidad determinan qué tan resistente es tu uña frente al día a día.',
+                    tip: 'Nunca arranques el esmalte gel ni uses limas agresivas sobre la superficie. En Mossely Nails realizamos retiros delicados para conservar cada capa intacta.',
+                    ringTop: { cx: 106, cy: 138 },
+                    colors: {
+                        topFill: '#B45A69', topDefault: '#E6C5CA',
+                        sideFill: '#B45A69', sideDefault: '#E6C5CA'
+                    }
+                },
+                lecho: {
+                    num: '3',
+                    title: 'Lecho Ungueal',
+                    term: 'Lectulus Unguis',
+                    badge: 'Zona Viva',
+                    desc: 'Es el tejido rosado y vascularizado ubicado justo debajo de la lámina ungueal. Aporta color, sostén y permite que la uña se deslice adherida mientras crece.',
+                    tip: 'Evita usar tus uñas como herramientas para abrir envases o raspar etiquetas; la presión brusca puede despegar la lámina del lecho (onicólisis).',
+                    ringTop: { cx: 145, cy: 140 },
+                    colors: {
+                        topFill: '#6C1C37', topDefault: '#B45A69',
+                        sideFill: '#6C1C37', sideDefault: '#B45A69'
+                    }
+                },
+                lunula: {
+                    num: '4',
+                    title: 'Lúnula',
+                    term: 'Lunula Unguis',
+                    badge: 'Zona Sensible',
+                    desc: 'Pequeña media luna blanquecina en la base de la uña. Es la parte visible de la matriz donde las células de keratina aún son blandas y terminan de endurecerse.',
+                    tip: 'Trata la base con máxima delicadeza al limpiar o empujar la cutícula. Presionar en exceso sobre la lúnula puede generar ondas o marquitas al crecer.',
+                    ringTop: { cx: 145, cy: 197 },
+                    colors: {
+                        topFill: '#CDBA7B', topDefault: '#EDE6DE',
+                        sideFill: '#CDBA7B', sideDefault: '#EDE6DE'
+                    }
+                },
+                cuticula: {
+                    num: '5',
+                    title: 'Cutícula / Eponiquio',
+                    term: 'Eponychium & Cuticula',
+                    badge: 'Protección Natural',
+                    desc: 'Actúa como un sello biológico que protege la matriz de bacterias, hongos e irritantes. La cutícula es el fino tejido sin vida que se adhiere a la lámina.',
+                    tip: 'Nunca cortamos de forma agresiva el eponiquio vivo. Solo retiramos con precisión el tejido muerto e hidratamos a diario con aceite de cutícula.',
+                    ringTop: { cx: 102, cy: 214 },
+                    colors: {
+                        topFill: '#B45A69', topDefault: '#6C1C37',
+                        sideFill: '#B45A69', sideDefault: '#6C1C37'
+                    }
+                },
+                matriz: {
+                    num: '6',
+                    title: 'Matriz Ungueal',
+                    term: 'Matrix Unguis',
+                    badge: 'Zona Viva',
+                    desc: 'El motor de crecimiento oculto bajo la piel. Aquí nacen las nuevas células que forman toda la uña; su salud define la forma, fuerza y grosor final.',
+                    tip: 'Protege tus manos con guantes al limpiar y aplica aceite nutritivo en la base con un suave masaje para estimular la circulación hacia la matriz.',
+                    ringTop: { cx: 145, cy: 242 },
+                    colors: {
+                        topFill: '#6C1C37', topDefault: '#CDBA7B',
+                        sideFill: '#6C1C37', sideDefault: '#CDBA7B'
+                    }
+                }
+            };
+
+            const svgElement = document.getElementById('nail-anatomy-svg');
+            const partButtons = document.querySelectorAll('.nail-part-btn');
+            const detailCard = document.getElementById('nail-detail-card');
+            const detailNumber = document.getElementById('nail-detail-number');
+            const detailTerm = document.getElementById('nail-detail-term');
+            const detailTitle = document.getElementById('nail-detail-title');
+            const detailBadge = document.getElementById('nail-detail-badge');
+            const detailDesc = document.getElementById('nail-detail-desc');
+            const detailTip = document.getElementById('nail-detail-tip');
+            const activeRingTop = document.getElementById('active-ring-top');
+
+            function selectNailPart(partKey) {
+                const info = nailData[partKey];
+                if (!info) return;
+
+                // Actualizar zonas del SVG (vista superior y corte/perfil)
+                Object.keys(nailData).forEach(function (key) {
+                    const item = nailData[key];
+                    const isSelected = key === partKey;
+                    const topEl = document.getElementById('top-' + key);
+                    const sideEl = document.getElementById('side-' + key);
+
+                    if (key === 'cuticula') {
+                        if (topEl) {
+                            topEl.setAttribute('stroke', isSelected ? item.colors.topFill : item.colors.topDefault);
+                            topEl.setAttribute('stroke-width', isSelected ? '7' : '4.5');
+                        }
+                        if (sideEl) {
+                            sideEl.setAttribute('stroke', isSelected ? item.colors.sideFill : item.colors.sideDefault);
+                            sideEl.setAttribute('stroke-width', isSelected ? '7.5' : '5');
+                        }
+                    } else if (key === 'lecho') {
+                        if (topEl) {
+                            topEl.setAttribute('fill', isSelected ? item.colors.topFill : item.colors.topDefault);
+                            topEl.setAttribute('fill-opacity', isSelected ? '0.72' : '0.25');
+                        }
+                        if (sideEl) {
+                            sideEl.setAttribute('fill', isSelected ? item.colors.sideFill : item.colors.sideDefault);
+                            sideEl.setAttribute('fill-opacity', isSelected ? '0.8' : '0.35');
+                        }
+                    } else {
+                        if (topEl) {
+                            topEl.setAttribute('fill', isSelected ? item.colors.topFill : item.colors.topDefault);
+                            topEl.setAttribute('stroke-width', isSelected ? '2.6' : '1.8');
+                        }
+                        if (sideEl) {
+                            sideEl.setAttribute('fill', isSelected ? item.colors.sideFill : item.colors.sideDefault);
+                            sideEl.setAttribute('stroke-width', isSelected ? '2.6' : '1.8');
+                        }
+                    }
+                });
+
+                // Actualizar estado activo en los pines
+                if (svgElement) {
+                    svgElement.querySelectorAll('.nail-pin').forEach(function (pin) {
+                        pin.classList.toggle('is-active', pin.getAttribute('data-part') === partKey);
+                    });
+                }
+
+                // Mover anillo pulsante en vista superior
+                if (activeRingTop) {
+                    activeRingTop.setAttribute('cx', String(info.ringTop.cx));
+                    activeRingTop.setAttribute('cy', String(info.ringTop.cy));
+                }
+
+                // Sincronizar botones pill
+                partButtons.forEach(function (btn) {
+                    const isSelected = btn.getAttribute('data-part-btn') === partKey;
+                    btn.classList.toggle('bg-vinho', isSelected);
+                    btn.classList.toggle('text-linho', isSelected);
+                    btn.classList.toggle('shadow-sm', isSelected);
+                    btn.classList.toggle('bg-blush/35', !isSelected);
+                    btn.classList.toggle('text-vinho', !isSelected);
+                    btn.classList.toggle('border', !isSelected);
+                    btn.classList.toggle('border-rosa/25', !isSelected);
+                });
+
+                // Actualizar contenido de la ficha dinámica
+                if (detailNumber) detailNumber.textContent = info.num;
+                if (detailTerm) detailTerm.textContent = info.term;
+                if (detailTitle) detailTitle.textContent = info.title;
+                if (detailBadge) detailBadge.textContent = info.badge;
+                if (detailDesc) detailDesc.textContent = info.desc;
+                if (detailTip) detailTip.textContent = info.tip;
+
+                if (detailCard) {
+                    detailCard.classList.remove('detail-card-animate');
+                    void detailCard.offsetWidth;
+                    detailCard.classList.add('detail-card-animate');
+                }
+            }
+
+            // Conectar eventos en botones de selección rápida
+            partButtons.forEach(function (btn) {
+                const key = btn.getAttribute('data-part-btn');
+                btn.addEventListener('click', function () {
+                    selectNailPart(key);
+                });
+                btn.addEventListener('mouseenter', function () {
+                    selectNailPart(key);
+                });
+            });
+
+            // Conectar eventos en zonas y pines del SVG
+            if (svgElement) {
+                svgElement.querySelectorAll('[data-part]').forEach(function (el) {
+                    const key = el.getAttribute('data-part');
+                    el.addEventListener('click', function () {
+                        selectNailPart(key);
+                    });
+                    el.addEventListener('mouseenter', function () {
+                        selectNailPart(key);
+                    });
+                    el.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            selectNailPart(key);
+                        }
+                    });
+                });
+            }
+
+            // Estado inicial del diagrama
+            selectNailPart('borde');
+
+            // 5. Modal de Reservas y Toast
+            const bookingModal = document.getElementById('booking-modal');
+            const bookingForm = document.getElementById('booking-form');
+            const bookingService = document.getElementById('booking-service');
+            const bookingDate = document.getElementById('booking-date');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const bookingToast = document.getElementById('booking-toast');
+            const toastMessage = document.getElementById('toast-message');
+            const closeToastBtn = document.getElementById('close-toast-btn');
+            let toastTimer = null;
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (bookingDate) {
+                bookingDate.min = todayStr;
+                bookingDate.value = todayStr;
+            }
+
+            function openBookingModal(serviceName) {
+                if (serviceName && bookingService) {
+                    bookingService.value = serviceName;
+                }
+                if (bookingModal) {
+                    bookingModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+
+            function closeBookingModal() {
+                if (bookingModal) {
+                    bookingModal.classList.add('hidden');
+                    document.body.style.overflow = '';
+                }
+            }
+
+            function hideToast() {
+                if (bookingToast) bookingToast.classList.add('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+            }
+
+            function showToast(text) {
+                if (toastMessage) toastMessage.textContent = text;
+                if (bookingToast) bookingToast.classList.remove('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(hideToast, 6000);
+            }
+
+            document.querySelectorAll('[data-open-booking]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const service = btn.getAttribute('data-service') || '';
+                    openBookingModal(service);
+                });
+            });
+
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', closeBookingModal);
+            }
+            if (bookingModal) {
+                bookingModal.addEventListener('click', function (e) {
+                    if (e.target === bookingModal) closeBookingModal();
+                });
+            }
+            if (closeToastBtn) {
+                closeToastBtn.addEventListener('click', hideToast);
+            }
+
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const name = document.getElementById('booking-name').value.trim();
+                    const service = bookingService.value;
+                    const date = bookingDate.value;
+                    const time = document.getElementById('booking-time').value;
+
+                    closeBookingModal();
+                    bookingForm.reset();
+                    if (bookingDate) bookingDate.value = todayStr;
+
+                    showToast('Gracias, ' + name + '. Tu cita para ' + service + ' el ' + date + ' a las ' + time + ' quedó registrada.');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
